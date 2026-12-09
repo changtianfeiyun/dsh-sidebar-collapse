@@ -1,0 +1,8 @@
+# dsh-sidebar-collapse bundle patch
+#
+# "dsh plugin --profile <name> add dsh-sidebar-collapse" appends this plugin to
+# dsh.profile.bundles; the profile boot then merges the insert below so the
+# client module is mounted into the web client.
+- insert:
+    - id: sidebar-collapse
+      name: 'dsh-sidebar-collapse'
