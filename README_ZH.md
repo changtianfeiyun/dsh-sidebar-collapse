@@ -47,6 +47,14 @@
 
 ## 安装
 
-    dsh plugin --profile desktop add dsh-sidebar-collapse
+npm 上的 `dsh-sidebar-collapse` 名字已被一个无关的废弃插件占用，请从本仓库提供的安装包安装：
 
-安装后需要重启（或重载插件）客户端使客户端模块生效。
+1. 从本仓库下载 `dsh-sidebar-collapse-1.0.0.zip`（或 `.tgz`）。
+2. 解压到一个文件夹，例如 `dsh-sidebar-collapse`。
+3. 把该文件夹加入你的 DSH profile（profile 名称按你实际使用的客户端填写，桌面客户端通常是 `desktop`）：
+
+       dsh plugin --profile desktop add ./dsh-sidebar-collapse
+
+   也可以直接装 `.tgz`：`dsh plugin --profile desktop add ./dsh-sidebar-collapse-1.0.0.tgz`
+
+4. 安装后重启（或重载插件）客户端使客户端模块生效。

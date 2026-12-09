@@ -54,7 +54,16 @@ All shots are cropped to the sidebar only.
 
 ## Install
 
-    dsh plugin --profile desktop add dsh-sidebar-collapse
+The npm name `dsh-sidebar-collapse` is taken by an unrelated, deprecated
+package, so install from the bundle shipped in this repository instead:
 
-Restart (or reload plugins in) the client afterwards so the client module is
-mounted.
+1. Download `dsh-sidebar-collapse-1.0.0.zip` (or `.tgz`) from this repository.
+2. Unpack it into a folder, e.g. `dsh-sidebar-collapse`.
+3. Add that folder to your DSH profile (use the profile name of the client you
+   run — `desktop` for the desktop client):
+
+       dsh plugin --profile desktop add ./dsh-sidebar-collapse
+
+   A `.tgz` works too: `dsh plugin --profile desktop add ./dsh-sidebar-collapse-1.0.0.tgz`
+
+4. Restart (or reload plugins in) the client so the client module is mounted.
