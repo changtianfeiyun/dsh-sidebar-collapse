@@ -22,17 +22,23 @@
 
 ## Screenshots / 截图
 
-Collapsed sidebar (only New chat / Plugins / More) / 折叠后左栏（只剩新会话 / 插件 / 更多）：
+以下截图仅裁取左侧栏。
 
-![collapsed sidebar](sidebar-collapsed.png)
+1. 手动折叠——悬停某个面板行，点击右侧图钉（提示"从左侧栏取消固定"），即可把该行移入「更多」菜单：
 
-More menu with all folded panels + plugin commands / 「更多」菜单（含全部被折叠面板与插件命令）：
+![取消固定面板行](unpin-tooltip.png)
 
-![more menu](more-menu.png)
+2. 折叠后左栏——只剩新会话 / 插件 / 更多：
 
-Expanded sidebar / 展开后左栏：
+![折叠后左栏](sidebar-collapsed.png)
 
-![expanded sidebar](sidebar-expanded.png)
+3. 「更多」菜单——含全部被折叠面板，以及「折叠全部面板」「展开全部面板」命令：
+
+![更多菜单](more-menu.png)
+
+4. 展开后左栏——点击「展开全部面板」后所有面板行恢复：
+
+![展开后左栏](sidebar-expanded.png)
 
 ## 已知限制
 

@@ -27,15 +27,21 @@ collapse once per launch.
 
 ## Screenshots / 截图
 
-Collapsed sidebar (only New chat / Plugins / More) / 折叠后左栏（只剩新会话 / 插件 / 更多）：
+All shots are cropped to the sidebar only.
+
+1. Manual collapse - hover a panel row and click its pin icon (tooltip "Unpin from left sidebar") to move that row into the More menu / 手动折叠——悬停面板行并点击右侧图钉（提示"从左侧栏取消固定"），即可把该行移入「更多」菜单：
+
+![unpin a panel row](unpin-tooltip.png)
+
+2. Collapsed sidebar - only New chat / Plugins / More remains / 折叠后左栏——只剩新会话 / 插件 / 更多：
 
 ![collapsed sidebar](sidebar-collapsed.png)
 
-More menu with all folded panels + plugin commands / 「更多」菜单（含全部被折叠面板与插件命令）：
+3. More menu - all folded panels plus the "Collapse all panels" / "Expand all panels" commands / 「更多」菜单——全部被折叠面板，以及「折叠全部面板」「展开全部面板」命令：
 
 ![more menu](more-menu.png)
 
-Expanded sidebar / 展开后左栏：
+4. Expanded sidebar - all panel rows restored by "Expand all panels" / 展开后左栏——点击「展开全部面板」后所有面板行恢复：
 
 ![expanded sidebar](sidebar-expanded.png)
 
