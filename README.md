@@ -11,8 +11,10 @@ that layout on every launch.
   "New chat / Plugins / More" in the sidebar.
 - The More menu gains two rows, "Collapse all panels" and "Expand all panels",
   so the layout can be switched at any time.
-- The choice is stored in the local `dsh-sidebar-collapse.mode` key and reused on
-  the next launch.
+- The layout is saved immediately to the DSH data directory
+  `storages/dsh-sidebar-collapse/data/state.json` through the plugin's host route
+  (not to localStorage or the shell's in-memory pin store), and restored on the
+  next full launch or client reload.
 
 ## How it works
 
@@ -22,8 +24,23 @@ owner props `{ entries, onOpen, onPinnedChange, onDismiss }`; `onPinnedChange(id
 false)` is the public way to move a row into the More menu. This plugin only
 occupies that public slot - the shell package is untouched.
 
-The shell keeps its pin state in memory only, so the plugin re-applies the
-collapse once per launch.
+The shell keeps its pin state in memory only and resets to "all pinned" on a
+full client restart, so the plugin re-applies the saved layout on every launch.
+The saved document maps panel `aria-label`s to a pinned flag; an empty object
+`{}` is a valid "everything collapsed" layout and is never confused with "no
+saved state".
+
+During restore, a panel present in the save but missing from the shell's pinned
+set is re-pinned through the More menu's owner API (`entries` /
+`onPinnedChange`). "Collapse all panels" and "Expand all panels" write the
+target layout first and then update the shell item by item, so closing or
+restarting the client immediately afterwards does not lose the choice.
+
+Some plugin panels (for example the memory system) mount later than the shell.
+Such a panel starts pinned by default even though it is absent from the saved
+layout. After restore the plugin folds these late arrivals back into More
+without writing them to the saved state; only a real pointer or keyboard
+gesture (unpinning a row or re-pinning through More) saves a new layout.
 
 ## Screenshots / 截图
 
@@ -51,6 +68,10 @@ All shots are cropped to the sidebar only.
   collapsed.
 - The desktop client and the web client are separate instances and remember
   their own mode.
+- If a reinstall/upgrade still opens fully expanded after restart, check that
+  `dsh.profile.bundles` in the active profile's `package.json` still contains
+  `dsh-sidebar-collapse`; some install/update flows unpack the dependency but do
+  not add the bundle back to the enabled list.
 
 ## Install
 
