@@ -5,10 +5,16 @@ that layout on every launch.
 
 ## What it does
 
-- On start-up it collapses every sidebar panel row (check-in, CAD space, memory
-  library, scheduled tasks, skill market, teams, stock board, backup tools,
-  memory system, MCP market, ...) into the More menu, leaving only
-  "New chat / Plugins / More" in the sidebar.
+ - On start-up it restores the sidebar panel layout you saved last time. On a
+   fresh install (no saved layout yet) it starts from the shell's default pins
+   minus the packaged defaults in `defaults.json` (currently `记忆系统` /
+   Memory system), so that panel is already folded after a crash, repair or
+   reinstall. Other panels (check-in, CAD space, memory library, scheduled
+   tasks, skill market, teams, stock board, backup tools, MCP market, ...) stay
+   pinned by default until you collapse them.
+ - The packaged default is a starting layout, not a ban: pin `记忆系统` back
+   through More at any time. A saved layout that already contains it is always
+   restored as-is, and upgrades never overwrite an existing layout.
 - The More menu gains two rows, "Collapse all panels" and "Expand all panels",
   so the layout can be switched at any time.
 - The layout is saved immediately to the DSH data directory
@@ -36,11 +42,19 @@ set is re-pinned through the More menu's owner API (`entries` /
 target layout first and then update the shell item by item, so closing or
 restarting the client immediately afterwards does not lose the choice.
 
-Some plugin panels (for example the memory system) mount later than the shell.
-Such a panel starts pinned by default even though it is absent from the saved
-layout. After restore the plugin folds these late arrivals back into More
-without writing them to the saved state; only a real pointer or keyboard
-gesture (unpinning a row or re-pinning through More) saves a new layout.
+ On a fresh install with no saved state (or with an unreadable / corrupt
+ `state.json`), the plugin computes a baseline from the shell's pinned rows
+ minus the labels in `defaults.json` (built-in fallback: `记忆系统`), saves that
+ baseline, then applies it. The file is read fresh on every `/state` request,
+ so editing it changes the default for the next fresh install; existing saved
+ layouts are restored verbatim. Pinning `记忆系统` back through More counts as
+ a user gesture and is saved as your new layout.
+
+ Some plugin panels mount later than the shell. A default-collapsed panel that
+ mounts late, or any other unexpected extra that is absent from the saved
+ layout, is folded back into More after the layout settles, without writing it
+ to the saved state; only a real pointer or keyboard gesture (unpinning a row
+ or re-pinning through More) saves a new layout.
 
 ## Screenshots / 截图
 
@@ -68,6 +82,8 @@ All shots are cropped to the sidebar only.
   collapsed.
 - The desktop client and the web client are separate instances and remember
   their own mode.
+ - A click made while the initial restore is still running can be overridden by
+   that restore; wait until the sidebar has settled before re-pinning a row.
 - If a reinstall/upgrade still opens fully expanded after restart, check that
   `dsh.profile.bundles` in the active profile's `package.json` still contains
   `dsh-sidebar-collapse`; some install/update flows unpack the dependency but do
@@ -78,13 +94,13 @@ All shots are cropped to the sidebar only.
 The npm name `dsh-sidebar-collapse` is taken by an unrelated, deprecated
 package, so install from the bundle shipped in this repository instead:
 
-1. Download `dsh-sidebar-collapse-1.0.0.zip` (or `.tgz`) from this repository.
+1. Download `dsh-sidebar-collapse-1.0.2.zip` (or `.tgz`) from this repository.
 2. Unpack it into a folder, e.g. `dsh-sidebar-collapse`.
 3. Add that folder to your DSH profile (use the profile name of the client you
    run — `desktop` for the desktop client):
 
        dsh plugin --profile desktop add ./dsh-sidebar-collapse
 
-   A `.tgz` works too: `dsh plugin --profile desktop add ./dsh-sidebar-collapse-1.0.0.tgz`
+   A `.tgz` works too: `dsh plugin --profile desktop add ./dsh-sidebar-collapse-1.0.2.tgz`
 
 4. Restart (or reload plugins in) the client so the client module is mounted.

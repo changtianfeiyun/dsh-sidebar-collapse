@@ -4,6 +4,9 @@
 // the desktop shell's localStorage is keyed by the page origin, and that origin
 // changes between launches (random port). A file under $DSH_HOME/storages is
 // stable, survives restarts, and is never replaced when the plugin is updated.
+//
+// Since 1.0.2 the package also ships defaults.json: the fixed default layout
+// applied whenever no saved layout exists yet (fresh install, wiped storage).
 import { appendFile, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -63,7 +66,30 @@ async function readState() {
     return value && typeof value === 'object' && !Array.isArray(value) ? value : null
   } catch (error) {
     if (error?.code === 'ENOENT') return null
+    // A half-written or corrupt layout must not brick hydration: treat it like
+    // a missing file so the packaged default layout is applied again.
+    if (error instanceof SyntaxError) return null
     throw error
+  }
+}
+
+// Defaults are read fresh from the installed package on every GET /state, so a
+// future release can change them by editing defaults.json only. Any read or
+// parse problem yields null and the client falls back to its built-in copy.
+const DEFAULTS_FILE = new URL('./defaults.json', import.meta.url)
+
+async function readDefaults() {
+  try {
+    const raw = await readFile(DEFAULTS_FILE, 'utf8')
+    const value = JSON.parse(raw)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+    // A defaults file without a collapsed list is malformed; return null so the
+    // client keeps its built-in fallback instead of silently disabling defaults.
+    if (!Array.isArray(value.collapsed)) return null
+    const collapsed = value.collapsed.filter((label) => typeof label === 'string' && label.trim()).map((label) => label.trim())
+    return { collapsed }
+  } catch {
+    return null
   }
 }
 
@@ -109,7 +135,8 @@ async function handle(req, res) {
       const state = await readState()
       let revision = 0
       try { revision = (await stat(stateFile())).mtimeMs } catch { /* no file yet */ }
-      sendJson(res, 200, { ok: true, state, revision })
+      const defaults = await readDefaults()
+      sendJson(res, 200, { ok: true, state, revision, defaults })
       return
     }
     if (method === 'POST' && suffix === '/state') {

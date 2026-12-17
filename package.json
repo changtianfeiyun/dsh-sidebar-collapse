@@ -1,6 +1,6 @@
 {
   "name": "dsh-sidebar-collapse",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "把 DeepSeek Harness 左侧栏的面板行折叠进「更多」菜单，并在每次启动时自动恢复该布局。",
   "type": "module",
   "main": "index.js",
@@ -12,6 +12,7 @@
   "files": [
     "index.js",
     "client.js",
+    "defaults.json",
     "cordis.patch.yml",
     "README.md",
     "README_ZH.md",

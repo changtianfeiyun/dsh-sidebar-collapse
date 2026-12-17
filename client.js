@@ -108,8 +108,36 @@ window.__ModuleLoader__.load({
     var saveRetryTimer = null
     var lastSentBody = ''
 
+    // 1.0.2: fixed default layout for a profile with no saved state yet. The
+    // host serves the list from the packaged defaults.json; this copy is only
+    // the fallback for a client that talks to an older host.
+    var BUILTIN_DEFAULT_COLLAPSED = ['\u8bb0\u5fc6\u7cfb\u7edf']
+    var defaultCollapsed = BUILTIN_DEFAULT_COLLAPSED.slice()
+
     function isPinsObject(value) {
       return value !== null && typeof value === 'object' && !Array.isArray(value)
+    }
+
+    function normalizeCollapsed(value) {
+      var out = []
+      if (!Array.isArray(value)) return out
+      for (var i = 0; i < value.length; i++) {
+        if (typeof value[i] !== 'string') continue
+        var label = value[i].trim()
+        if (label && out.indexOf(label) < 0) out.push(label)
+      }
+      return out
+    }
+
+    /** Shell's current layout minus the panels that start folded by default. */
+    function defaultPins(currentKeys) {
+      var folded = {}
+      for (var i = 0; i < defaultCollapsed.length; i++) folded['p:' + defaultCollapsed[i]] = true
+      var out = {}
+      Object.keys(currentKeys).forEach(function (key) {
+        if (currentKeys[key] && !folded[key]) out[key] = true
+      })
+      return out
     }
 
     function saveNow(reason, beacon) {
@@ -178,6 +206,9 @@ window.__ModuleLoader__.load({
         .then(function (answer) {
           if (!answer || answer.ok !== true) throw new Error('bad response')
           var stored = isPinsObject(answer.state) ? answer.state : null
+          if (answer.defaults && Array.isArray(answer.defaults.collapsed)) {
+            defaultCollapsed = normalizeCollapsed(answer.defaults.collapsed)
+          }
           if (userTouched) {
             // The user already changed the layout while this first GET was in
             // flight: keep the newer in-memory pinsDoc, but still mark the state
@@ -668,6 +699,20 @@ window.__ModuleLoader__.load({
           if (sig !== stableSig || Date.now() - stableSince < 700) return
           if (Date.now() < nextRestoreAt) return
           if (pinsDoc === null) {
+            var seeded = defaultPins(current.keys)
+            if (signatureOf(seeded) !== sig) {
+              // No saved layout yet: this profile starts from the packaged
+              // default. Persist that intent FIRST (so a crash during the fold
+              // still restores the same layout), then fold the default rows
+              // through the shell's own unpin control.
+              pinsDoc = seeded
+              saveNow('default-baseline')
+              dbg('default-baseline', { rows: current.rows, pinned: Object.keys(seeded).length, collapsed: defaultCollapsed.join(',') })
+              restoreTries += 1
+              dbg('restoring', { wanted: Object.keys(seeded).join(','), attempt: restoreTries })
+              await restore(pinsDoc)
+              return
+            }
             restored = true
             lastSignature = sig
             settleUntil = Date.now() + 300
